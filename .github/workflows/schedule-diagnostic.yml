@@ -1,0 +1,17 @@
+name: GitHub schedule diagnostic
+
+on:
+  schedule:
+    - cron: "4-59/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  confirm-schedule:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm scheduled trigger
+        run: |
+          echo "GitHub Actions triggered this diagnostic."
+          date -u
+          echo "Event: ${{ github.event_name }}"
+          echo "Branch: ${{ github.ref }}"
