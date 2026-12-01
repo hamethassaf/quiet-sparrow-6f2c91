@@ -1,0 +1,15 @@
+services:
+  - type: worker
+    name: monitor-dian
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: CHAT_ID
+        sync: false
+      - key: CHECK_INTERVAL_SECONDS
+        value: "300"
