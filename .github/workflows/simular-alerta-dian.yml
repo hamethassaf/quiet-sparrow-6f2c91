@@ -1,0 +1,47 @@
+name: Simulacion alerta DIAN
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send-simulated-alert:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Send simulated DIAN availability alert
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          token = os.environ.get("BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("CHAT_ID", "").strip()
+          if not token or not chat_id:
+              raise SystemExit("Falta configurar BOT_TOKEN o CHAT_ID en GitHub Secrets.")
+
+          message = (
+              "🔔 POSIBLE DISPONIBILIDAD DIAN (SIMULACIÓN)\n\n"
+              "El mensaje «No se encontraron especialidades relacionadas "
+              "según los filtros seleccionados» ya no aparece después "
+              "de seleccionar Devoluciones.\n\n"
+              "Esto NO confirma que haya una cita disponible. Entra al "
+              "portal DIAN y verifica manualmente si puedes continuar "
+              "con tu trámite. El monitor no reserva citas ni diligencia "
+              "datos personales.\n\n"
+              "Esta alerta fue SIMULADA para probar Telegram; no fue "
+              "generada por una revisión real del portal."
+          )
+          url = f"https://api.telegram.org/bot{token}/sendMessage"
+          payload = json.dumps({"chat_id": chat_id, "text": message}).encode("utf-8")
+          request = urllib.request.Request(
+              url, data=payload, headers={"Content-Type": "application/json"}
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              result = json.loads(response.read().decode("utf-8"))
+          if not result.get("ok"):
+              raise SystemExit(f"Telegram no confirmó el envío: {result}")
+          print("Telegram confirmó el envío de la alerta simulada.")
+          PY
